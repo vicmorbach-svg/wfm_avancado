@@ -38,28 +38,30 @@ class Forecaster:
         years = list(range(start_date.year, start_date.year + 2))
         self.br_holidays = holidays.Brazil(years=years)
 
-        day_map = {
-            "Monday": "Segunda-feira",
-            "Tuesday": "Terça-feira",
-            "Wednesday": "Quarta-feira",
-            "Thursday": "Quinta-feira",
-            "Friday": "Sexta-feira",
-            "Saturday": "Sábado",
-            "Sunday": "Domingo",
+        # Mapeamento para nomes em português (para exibição)
+        weekday_map = {
+            0: "Segunda-feira",
+            1: "Terça-feira",
+            2: "Quarta-feira",
+            3: "Quinta-feira",
+            4: "Sexta-feira",
+            5: "Sábado",
+            6: "Domingo",
         }
 
         for d in range(num_days):
             date = start_date + timedelta(days=d)
-            day_name_en = date.strftime("%A")
-            day_name_pt = day_map.get(day_name_en, day_name_en)
+
+            # Usar weekday() que retorna 0-6 (0=Segunda, 6=Domingo)
+            weekday_num = date.weekday()
+            day_name_pt = weekday_map[weekday_num]
             is_holiday = date.date() in self.br_holidays
 
             for hour in range(24):
-
                 # --- 1. Obter volume base ---
                 volume = self._get_volume_hour(
                     pattern_df=pattern_df,
-                    weekday=day_name_pt,
+                    weekday_num=weekday_num,  # Usar número do dia da semana
                     hour=hour,
                     is_holiday=is_holiday,
                     avg_daily_weekday=avg_daily_volume_per_weekday,
@@ -84,6 +86,7 @@ class Forecaster:
                     "data": date.date(),
                     "hora": hour,
                     "dia_da_semana": day_name_pt,
+                    "weekday_num": weekday_num,  # Adicionar weekday_num
                     "is_feriado": is_holiday,
                     "volume_previsto": volume,
                     "agentes_necessarios": agentes_produtivos  # APENAS produtivos
@@ -94,28 +97,42 @@ class Forecaster:
     # ------------------------
     # Volume por hora
     # ------------------------
-    def _get_volume_hour(self, pattern_df, weekday, hour, is_holiday,
+    def _get_volume_hour(self, pattern_df, weekday_num, hour, is_holiday,
                          avg_daily_weekday, avg_daily_holiday):
+        """
+        Obtém volume previsto para uma hora específica.
 
+        Args:
+            pattern_df: DataFrame com padrões históricos
+            weekday_num: Número do dia da semana (0=Segunda, 6=Domingo)
+            hour: Hora do dia (0-23)
+            is_holiday: Se é feriado
+            avg_daily_weekday: DataFrame com volume médio por dia da semana
+            avg_daily_holiday: Volume médio diário de feriados
+        """
+        # Feriado: usar média de feriados / 24
         if is_holiday:
             if avg_daily_holiday > 0:
                 return avg_daily_holiday / 24
             else:
                 return 0.0
 
+        # Dia normal: buscar no pattern_df pelo weekday_num
         row = pattern_df[
-            (pattern_df["dia_da_semana"] == weekday) &
+            (pattern_df["weekday_num"] == weekday_num) &
             (pattern_df["hora"] == hour)
         ]
 
         if not row.empty:
             return float(row["volume_medio"].iloc[0])
 
-        # fallback média do dia/24
+        # Fallback: média diária do dia da semana / 24
         fallback = avg_daily_weekday[
-            avg_daily_weekday["dia_da_semana"] == weekday
+            avg_daily_weekday["weekday_num"] == weekday_num
         ]
+
         if not fallback.empty:
             return float(fallback["volume_medio_diario"].iloc[0]) / 24
 
+        # Último fallback
         return 0.0
