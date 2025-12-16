@@ -6,6 +6,17 @@ from datetime import datetime, timedelta
 import math
 import calendar
 import io
+import locale
+import calendar
+
+# Configurar localização para português brasileiro
+try:
+    locale.setlocale(locale.LC_TIME, 'pt_BR.UTF-8')  # Linux/Mac
+except:
+    try:
+        locale.setlocale(locale.LC_TIME, 'Portuguese_Brazil.1252')  # Windows
+    except:
+        pass  # Se falhar, mantém inglês
 
 # Importar módulos OTIMIZADOS
 from core.data_processor import DataProcessor
@@ -128,10 +139,10 @@ selected_tab = st.sidebar.radio(
 if selected_tab == "1. Home":
     st.header("Bem-vindo ao Sistema de Workforce Management (WFM)")
     st.markdown("""
-        Este aplicativo foi desenvolvido para auxiliar no planejamento e gestão da sua força de trabalho,
-        especialmente em ambientes de contact center ou atendimento ao cliente.
+        Este aplicativo foi desenvolvido para auxiliar no planejamento e gestão da força de trabalho,
+        do contact center.
 
-        ### 🚀 **Novidades da Versão Profissional:**
+        ### 🚀 **Novidades da Versão:**
 
         ✅ **Performance otimizada** — Cache inteligente e processamento paralelo  
         ✅ **Métricas avançadas** — ASA, Probability of Waiting, Queue Length  
@@ -322,11 +333,36 @@ elif selected_tab == "4. Dimensionamento e Previsão":
         current_year = datetime.now().year
         current_month = datetime.now().month
 
+        # Nomes dos meses em português
+        meses_pt = {
+        1: "Janeiro",
+        2: "Fevereiro",
+        3: "Março",
+        4: "Abril",
+        5: "Maio",
+        6: "Junho",
+        7: "Julho",
+        8: "Agosto",
+        9: "Setembro",
+        10: "Outubro",
+        11: "Novembro",
+        12: "Dezembro"
+}
+
         col1, col2 = st.columns(2)
         with col1:
-            selected_year = st.selectbox("Ano:", list(range(current_year, current_year + 3)), index=0)
+            selected_year = st.selectbox(
+                "Ano:",
+                list(range(current_year, current_year + 3)),
+                index=0
+            )
         with col2:
-            selected_month = st.selectbox("Mês:", list(range(1, 13)), index=current_month - 1, format_func=lambda x: calendar.month_name[x])
+            selected_month = st.selectbox(
+                "Mês:",
+                list(range(1, 13)),
+                index=current_month - 1,
+                format_func=lambda x: meses_pt[x]  # ✅ Exibe em português
+            )
 
         target_month_start = datetime(selected_year, selected_month, 1)
         st.session_state["target_month_start"] = target_month_start
@@ -334,7 +370,8 @@ elif selected_tab == "4. Dimensionamento e Previsão":
         num_days_in_month = calendar.monthrange(selected_year, selected_month)[1]
         st.session_state["num_days_forecast"] = num_days_in_month
 
-        st.info(f"📅 Previsão para: {calendar.month_name[selected_month]} de {selected_year} ({num_days_in_month} dias)")
+        st.info(f"📅 Previsão para: **{meses_pt[selected_month]}** de **{selected_year}** ({num_days_in_month} dias)")
+
 
         if st.button("🚀 Gerar Previsão e Dimensionamento"):
             with st.spinner("Gerando previsão... Aguarde."):
