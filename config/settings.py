@@ -1,0 +1,32 @@
+"""
+Configurações globais do sistema WFM.
+"""
+
+# Parâmetros padrão Erlang C
+DEFAULT_TMA_MINUTES = 5.0
+DEFAULT_SERVICE_LEVEL = 80
+DEFAULT_TEMPO_META_MIN = 0.33  # 20 segundos
+DEFAULT_ADERENCIA = 90
+DEFAULT_ABSENTEISMO = 10
+DEFAULT_ENCOLHIMENTO = 15
+DEFAULT_CONCURRENCY = 1.0
+DEFAULT_MAX_OCCUPANCY = 0.85
+
+# Parâmetros de escala
+DEFAULT_SHIFT_6H20_PERCENT = 50
+DEFAULT_SHIFT_7H20_PERCENT = 50
+SHIFT_6H20_DURATION = 380  # minutos
+SHIFT_7H20_DURATION = 440  # minutos
+
+# Performance
+CACHE_TTL = 3600  # segundos
+MAX_CACHE_SIZE = 1024
+PARALLEL_WORKERS = 4
+
+# Visualização
+CUSTOM_PRIMARY_COLOR = "#007bff"
+CUSTOM_SECONDARY_COLOR = "#6c757d"
+
+# Logging
+LOG_LEVEL = "INFO"
+LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
